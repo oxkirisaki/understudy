@@ -1,0 +1,11 @@
+{
+  "name": "understudy",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Understudy — a personal agent that rehearses on a disposable fork before it touches real files",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test"
+  },
+  "engines": { "node": ">=24" }
+}

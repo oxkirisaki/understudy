@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Understudy — dress rehearsal for your files</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%237a1f2b'/><text x='16' y='22' font-family='Georgia' font-size='18' fill='%23f6f1e7' text-anchor='middle'>U</text></svg>">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <span class="mark" aria-hidden="true">U</span>
+    <div>
+      <h1>Understudy</h1>
+      <p class="tagline">Your agent rehearses on a disposable copy before it touches the real thing.</p>
+    </div>
+  </div>
+  <div class="top-meta">
+    <span class="badge" id="runtime-badge">runtime</span>
+    <span class="badge" id="gateway-badge">gateway</span>
+    <button class="status" id="sprite-status" title="Put the Sprite to sleep">
+      <span class="dot"></span><span id="sprite-status-text">Awake</span>
+    </button>
+  </div>
+</header>
+
+<main class="stage">
+  <!-- LEFT: the real desk -->
+  <section class="col desk" aria-labelledby="desk-h">
+    <div class="col-head">
+      <h2 id="desk-h">The real desk</h2>
+      <span class="muted" id="desk-count"></span>
+    </div>
+    <p class="col-note">What lives on the Sprite's persistent disk. Your own files go here too. The agent never changes the desk until you promote a rehearsal.</p>
+
+    <details class="bring" id="bring">
+      <summary><span>Bring your own files</span><span class="muted">upload or paste text</span></summary>
+      <div class="bring-body">
+        <label class="drop" id="drop" for="file-input">
+          <input type="file" id="file-input" multiple accept=".txt,.md,.markdown,.csv,.tsv,.json,.yaml,.yml,.toml,.ini,.log,.html,.css,.js,.mjs,.ts,.xml,.rst,.org,text/*">
+          <span class="drop-title">Choose text files</span>
+          <span class="drop-sub">or drop them here · up to 256 KB each</span>
+        </label>
+        <label class="bring-label" for="import-folder">Put them in folder <span class="muted">(optional)</span></label>
+        <input class="field" id="import-folder" placeholder="e.g. mine" autocomplete="off" spellcheck="false">
+        <div class="bring-sep"><span>or paste</span></div>
+        <input class="field" id="paste-path" placeholder="File name, e.g. notes/shopping.md" autocomplete="off" spellcheck="false">
+        <textarea class="field" id="paste-content" rows="4" placeholder="Paste the text here"></textarea>
+        <div class="bring-actions">
+          <label class="check"><input type="checkbox" id="import-overwrite"> Replace files that already exist</label>
+          <button class="btn" type="button" id="paste-add">Add pasted file</button>
+        </div>
+        <p class="bring-status" id="bring-status" role="status"></p>
+      </div>
+    </details>
+
+    <details class="bring" id="gh">
+      <summary><span>Import from GitHub</span><span class="muted">read-only, via connector</span></summary>
+      <div class="bring-body">
+        <form class="gh-search" id="gh-search">
+          <input class="field" id="gh-query" placeholder="owner/name, or search public repos" autocomplete="off" spellcheck="false">
+          <button class="btn ghost" type="submit">Find</button>
+        </form>
+        <label class="check gh-private"><input type="checkbox" id="gh-private"> Include private repositories</label>
+        <ul class="gh-repos" id="gh-repos"><li class="muted">Your public repositories appear here.</li></ul>
+        <div class="gh-files" id="gh-files" hidden>
+          <div class="gh-files-head"><span id="gh-repo-name"></span><button class="link" type="button" id="gh-back">back to repositories</button></div>
+          <input class="field" id="gh-filter" placeholder="Filter files" autocomplete="off" spellcheck="false">
+          <ul class="gh-tree" id="gh-tree"></ul>
+          <label class="bring-label" for="gh-dest">Import into folder <span class="muted">(default github/&lt;repo&gt;)</span></label>
+          <input class="field" id="gh-dest" placeholder="github/…" autocomplete="off" spellcheck="false">
+          <div class="bring-actions">
+            <span class="muted" id="gh-selected">0 selected</span>
+            <button class="btn primary" type="button" id="gh-import">Rehearse import</button>
+          </div>
+        </div>
+        <p class="bring-status" id="gh-status" role="status"></p>
+      </div>
+    </details>
+
+    <div class="tree" id="tree"></div>
+    <div class="preview" id="preview" hidden>
+      <div class="preview-head"><span id="preview-path"></span><span class="preview-tools"><button class="link" id="preview-download">download</button><button class="link" id="preview-rename">rename</button><button class="link danger" id="preview-delete">delete</button><button class="link" id="preview-close">close</button></span></div>
+      <pre id="preview-body"></pre>
+    </div>
+
+    <div class="col-head sub">
+      <h2>Checkpoints</h2>
+      <span class="muted" id="cp-count"></span>
+    </div>
+    <ol class="checkpoints" id="checkpoints"></ol>
+  </section>
+
+  <!-- CENTER: rehearsal -->
+  <section class="col rehearsal" aria-labelledby="reh-h">
+    <div class="col-head">
+      <h2 id="reh-h">Rehearsal</h2>
+      <button class="link" id="reset">reset demo</button>
+    </div>
+
+    <ol class="steps" id="steps">
+      <li data-step="1"><span>1</span>Checkpoint</li>
+      <li data-step="2"><span>2</span>Fork understudy</li>
+      <li data-step="3"><span>3</span>Work in fork</li>
+      <li data-step="4"><span>4</span>Verify</li>
+      <li data-step="5"><span>5</span>Your call</li>
+    </ol>
+
+    <div class="picker" id="picker">
+      <button class="task" data-task="code-break">
+        <span class="task-kicker">Sandbox catch</span>
+        <strong>Rehearse a broken code edit</strong>
+        <span class="task-desc">Edit <code>project/expenses.mjs</code> with a regression; watch the sandbox block promotion.</span>
+      </button>
+      <button class="task" data-task="code-fix">
+        <span class="task-kicker">Sandbox pass</span>
+        <strong>Add optional fee &amp; pass tests</strong>
+        <span class="task-desc">Add <code>serviceFeePct</code> cleanly to <code>project/expenses.mjs</code> with a unit test.</span>
+      </button>
+      <button class="task" data-task="tidy">
+        <span class="task-kicker">Delete &amp; rename</span>
+        <strong>Tidy the drafts folder</strong>
+        <span class="task-desc">Remove duplicate drafts and clean up “copy” and “(1)” filenames.</span>
+      </button>
+    </div>
+
+    <form class="free" id="free-form">
+      <label for="instruction">Or ask in your own words</label>
+      <div class="free-row">
+        <input id="instruction" name="instruction" autocomplete="off" placeholder="e.g. Add a 10% service fee to splitSummary in project/expenses.mjs">
+        <button class="btn" type="submit">Rehearse</button>
+      </div>
+      <label class="check"><input type="checkbox" id="with-external"> Also plan an external action (open a GitHub issue). It stays held until you promote and confirm.</label>
+      <p class="hint" id="free-hint"></p>
+    </form>
+
+    <div class="result" id="result" hidden>
+      <div class="result-head">
+        <div>
+          <span class="pill" id="result-status"></span>
+          <h3 id="result-title"></h3>
+        </div>
+        <div class="result-ids muted" id="result-ids"></div>
+      </div>
+      <p class="message" id="result-message" hidden></p>
+
+      <div class="diff-summary" id="diff-summary"></div>
+      <div class="diff" id="diff"></div>
+
+      <div class="reference" id="reference" hidden></div>
+
+      <div class="sandbox-box" id="sandbox-box" hidden></div>
+
+      <h4 class="sub-h">Verification on the understudy</h4>
+      <ul class="checks" id="verification"></ul>
+
+      <div class="decide" id="decide">
+        <p id="decide-note">The real desk is untouched. Promote to apply these changes, or discard the understudy.</p>
+        <div class="decide-actions">
+          <button class="btn ghost" id="discard">Discard understudy</button>
+          <button class="btn fix-btn" id="ask-fix" hidden>Ask AI to fix</button>
+          <button class="btn primary" id="promote">Promote to real desk</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="history" id="history-wrap" hidden>
+      <h4 class="sub-h">Earlier rehearsals</h4>
+      <ul class="history-list" id="history"></ul>
+    </div>
+  </section>
+
+  <!-- RIGHT: backstage -->
+  <aside class="col backstage" aria-labelledby="back-h">
+    <div class="col-head">
+      <h2 id="back-h">Backstage</h2>
+    </div>
+
+    <section class="panel">
+      <h3>Credential isolation</h3>
+      <div class="isolation" id="isolation"><span class="muted">Scanning…</span></div>
+    </section>
+
+    <section class="panel">
+      <h3>Execution sandbox</h3>
+      <div class="isolation" id="sandbox-info"><span class="muted">Checking…</span></div>
+    </section>
+
+    <section class="panel" id="external-panel" hidden>
+      <h3>External actions</h3>
+      <p class="col-note">A fork protects files, not outside services. External writes wait for promote and your confirmation.</p>
+      <ul class="external" id="external"></ul>
+    </section>
+
+    <section class="panel">
+      <h3>Connector calls</h3>
+      <ul class="calls" id="calls"><li class="muted">No calls yet.</li></ul>
+    </section>
+
+    <section class="panel">
+      <h3>Event log</h3>
+      <ol class="events" id="events"></ol>
+    </section>
+  </aside>
+</main>
+
+<div class="sleep" id="sleep" hidden>
+  <div class="sleep-card">
+    <p class="sleep-kicker">Sprite asleep</p>
+    <h2>Any request wakes it.</h2>
+    <p>Its disk keeps the desk, checkpoints and pending rehearsals while it sleeps. On Fly, a sleeping Sprite is billed only for storage.</p>
+    <button class="btn primary" id="wake">Wake the Sprite</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+<script src="/app.js" type="module"></script>
+</body>
+</html>
